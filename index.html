@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Геометрія 7–9 · Залік</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #12162a;
+  --bg2:       #1a1f36;
+  --bg3:       #222742;
+  --bg4:       #2c3256;
+  --card:      #1e2440;
+  --border:    rgba(255,255,255,0.08);
+  --text:      #eef0f8;
+  --text2:     #9aa0c4;
+  --text3:     #5a618a;
+  --coral:     #ff6b6b;
+  --teal:      #4ecdc4;
+  --amber:     #ffd166;
+  --blue:      #74b3ff;
+  --green:     #6bcb77;
+  --radius:    18px;
+  --radius-sm: 10px;
+  --shadow:    0 8px 32px rgba(0,0,0,0.4);
+  --shadow-sm: 0 2px 12px rgba(0,0,0,0.3);
+  --nav-h:     70px;
+  --safe-b:    env(safe-area-inset-bottom, 0px);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%; width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Nunito', sans-serif;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Screens ── */
+#app { width:100%; height:100%; position:relative; overflow:hidden; }
+.screen {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s;
+}
+.screen.active { opacity: 1; pointer-events: all; }
+
+/* ── Header ── */
+.top-bar {
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px 12px;
+  padding-top: max(16px, env(safe-area-inset-top, 16px));
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.top-bar h1 { font-size: 18px; font-weight: 800; color: var(--text); }
+.top-bar .subtitle { font-size: 12px; color: var(--text2); font-weight: 600; margin-top: 1px; }
+.top-bar-left { display:flex; flex-direction:column; }
+.icon-btn {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--bg3); border: none; cursor: pointer;
+  display: flex; align-items:center; justify-content:center;
+  color: var(--text2); font-size: 18px; transition: background 0.15s;
+}
+.icon-btn:active { background: var(--bg4); }
+
+/* ── Bottom Nav ── */
+.bottom-nav {
+  flex-shrink: 0;
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: calc(var(--nav-h) + var(--safe-b));
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  display: flex; align-items: flex-start;
+  padding-top: 8px;
+  z-index: 100;
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 3px;
+  cursor: pointer; padding: 4px 0;
+  border: none; background: none;
+  transition: all 0.15s;
+}
+.nav-icon { font-size: 22px; line-height: 1; }
+.nav-label { font-size: 10px; font-weight: 700; color: var(--text3); letter-spacing: 0.02em; }
+.nav-item.active .nav-label { color: var(--coral); }
+.nav-item.active .nav-icon { transform: translateY(-2px); }
+
+/* ── Scrollable content area ── */
+.scroll-area {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  padding: 16px 16px calc(var(--nav-h) + var(--safe-b) + 16px);
+  -webkit-overflow-scrolling: touch;
+}
+.scroll-area::-webkit-scrollbar { display: none; }
+
+/* ── Level Pills ── */
+.level-tabs {
+  display: flex; gap: 8px; padding: 12px 16px 0;
+  flex-shrink: 0; overflow-x: auto;
+}
+.level-tabs::-webkit-scrollbar { display: none; }
+.level-pill {
+  flex-shrink: 0; padding: 6px 16px;
+  border-radius: 20px; font-size: 13px; font-weight: 700;
+  border: 1.5px solid transparent; cursor: pointer;
+  background: var(--bg3); color: var(--text2);
+  transition: all 0.15s;
+}
+.level-pill.active-all  { background: var(--bg4); color: var(--text); border-color: var(--border); }
+.level-pill.active-1    { background: rgba(78,205,196,0.15); color: var(--teal); border-color: var(--teal); }
+.level-pill.active-2    { background: rgba(116,179,255,0.15); color: var(--blue); border-color: var(--blue); }
+.level-pill.active-3    { background: rgba(255,209,102,0.15); color: var(--amber); border-color: var(--amber); }
+
+/* ── Search ── */
+.search-wrap {
+  margin: 10px 16px 0;
+  position: relative; flex-shrink: 0;
+}
+.search-wrap input {
+  width: 100%; padding: 10px 16px 10px 40px;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text);
+  font-family: 'Nunito', sans-serif; font-size: 14px;
+  outline: none;
+}
+.search-wrap input::placeholder { color: var(--text3); }
+.search-wrap .search-icon {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--text3); font-size: 15px; pointer-events: none;
+}
+
+/* ── Question List ── */
+.section-label {
+  font-size: 10px; font-weight: 800; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--text3);
+  padding: 16px 4px 6px;
+}
+.topic-label {
+  font-size: 12px; color: var(--text2); font-weight: 600;
+  padding: 8px 4px 4px;
+}
+.q-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin-bottom: 6px;
+  display: flex; align-items: flex-start; gap: 10px;
+  cursor: pointer; transition: background 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.q-card:active { background: var(--bg3); }
+.q-num { font-size: 11px; color: var(--text3); min-width: 26px; padding-top: 2px; font-weight: 700; }
+.q-text { font-size: 14px; line-height: 1.5; flex: 1; }
+.q-badge {
+  flex-shrink: 0; font-size: 10px; font-weight: 800;
+  padding: 2px 8px; border-radius: 8px; margin-top: 2px;
+}
+.b1 { background: rgba(78,205,196,0.15); color: var(--teal); }
+.b2 { background: rgba(116,179,255,0.15); color: var(--blue); }
+.b3 { background: rgba(255,209,102,0.15); color: var(--amber); }
+.q-ref { font-size: 10px; color: var(--text3); margin-top: 2px; align-self: flex-start; flex-shrink: 0; }
+
+/* ── Flash Cards ── */
+#screen-flash { background: var(--bg); }
+.flash-meta {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 20px 8px;
+  flex-shrink: 0;
+}
+.flash-counter { font-size: 13px; color: var(--text2); font-weight: 700; }
+.flash-level-badge {
+  font-size: 12px; font-weight: 800; padding: 4px 14px;
+  border-radius: 12px;
+}
+.flash-hint {
+  text-align: center; font-size: 11px; color: var(--text3);
+  padding: 0 20px 10px; flex-shrink: 0; line-height: 1.5;
+}
+.flash-stage {
+  flex: 1; position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 16px;
+  padding-bottom: calc(var(--nav-h) + var(--safe-b));
+}
+.flash-card-wrap {
+  width: 100%; max-width: 500px;
+  position: relative; height: 100%; max-height: 420px;
+  display: flex; align-items: center; justify-content: center;
+}
+.flash-card {
+  width: 100%; background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px 28px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transform-origin: center;
+  will-change: transform;
+  user-select: none;
+  -webkit-user-select: none;
+  min-height: 200px;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  gap: 20px; text-align: center;
+  transition: box-shadow 0.2s;
+}
+.flash-card.flipped { border-color: var(--teal); }
+.flash-q-label {
+  font-size: 10px; font-weight: 800; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--text3);
+}
+.flash-q-text {
+  font-size: 17px; font-weight: 700; line-height: 1.5;
+  color: var(--text);
+}
+.flash-a-label {
+  font-size: 10px; font-weight: 800; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--teal);
+}
+.flash-a-text {
+  font-size: 15px; font-weight: 600; line-height: 1.6;
+  color: var(--text);
+}
+.flash-tap-hint {
+  font-size: 12px; color: var(--text3);
+  display: flex; align-items: center; gap: 4px;
+}
+.swipe-indicator {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  pointer-events: none; opacity: 0;
+  font-size: 28px; transition: opacity 0.15s;
+  z-index: 10;
+}
+.swipe-indicator.left { left: 8px; }
+.swipe-indicator.right { right: 8px; }
+.swipe-indicator.up { top: 10px; transform: none; left: 50%; margin-left: -14px; }
+.swipe-indicator.down { bottom: 10px; top: auto; transform: none; left: 50%; margin-left: -14px; }
+
+/* ── Exam Screen ── */
+.exam-container { padding: 16px; padding-bottom: calc(var(--nav-h) + var(--safe-b) + 16px); }
+.exam-header {
+  text-align: center; padding: 8px 0 20px;
+}
+.exam-header h2 { font-size: 22px; font-weight: 800; }
+.exam-header p { font-size: 13px; color: var(--text2); margin-top: 6px; }
+.exam-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; margin-bottom: 14px;
+  transition: all 0.3s;
+}
+.exam-card.revealed { border-color: var(--teal); }
+.exam-level-badge {
+  font-size: 11px; font-weight: 800; padding: 3px 12px;
+  border-radius: 10px; display: inline-block; margin-bottom: 10px;
+}
+.exam-number { font-size: 11px; color: var(--text3); margin-bottom: 6px; font-weight: 700; }
+.exam-q { font-size: 16px; font-weight: 700; line-height: 1.5; margin-bottom: 16px; }
+.exam-answer {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.4s ease, opacity 0.3s;
+  opacity: 0;
+}
+.exam-answer.open { max-height: 400px; opacity: 1; }
+.exam-answer-inner {
+  border-top: 1px solid var(--border);
+  padding-top: 14px; font-size: 14px; color: var(--text2);
+  line-height: 1.6;
+}
+.exam-reveal-btn {
+  width: 100%; padding: 10px;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text2);
+  font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all 0.15s;
+}
+.exam-reveal-btn:active { background: var(--bg4); }
+.exam-actions {
+  display: flex; gap: 10px; margin-top: 4px;
+}
+.btn-primary {
+  flex: 1; padding: 14px; border-radius: var(--radius-sm);
+  background: var(--coral); border: none; color: white;
+  font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 800;
+  cursor: pointer; transition: all 0.15s;
+}
+.btn-primary:active { opacity: 0.85; transform: scale(0.98); }
+.btn-ghost {
+  padding: 14px 20px; border-radius: var(--radius-sm);
+  background: var(--bg3); border: 1px solid var(--border); color: var(--text2);
+  font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 800;
+  cursor: pointer; transition: all 0.15s;
+}
+.btn-ghost:active { background: var(--bg4); }
+
+/* ── Home / Stats ── */
+.home-hero {
+  padding: 24px 20px 16px; text-align: center;
+}
+.home-hero h2 { font-size: 26px; font-weight: 800; line-height: 1.2; }
+.home-hero p { font-size: 14px; color: var(--text2); margin-top: 8px; line-height: 1.5; }
+.stats-row {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 10px; padding: 0 16px 16px;
+}
+.stat-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 14px 10px;
+  text-align: center;
+}
+.stat-value { font-size: 22px; font-weight: 800; }
+.stat-label { font-size: 11px; color: var(--text2); margin-top: 3px; font-weight: 600; }
+.mode-cards { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.mode-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+  display: flex; align-items: center; gap: 16px;
+  cursor: pointer; transition: all 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.mode-card:active { background: var(--bg3); transform: scale(0.99); }
+.mode-icon { font-size: 32px; flex-shrink: 0; width: 52px; height: 52px;
+  background: var(--bg3); border-radius: 14px;
+  display: flex; align-items: center; justify-content: center; }
+.mode-info h3 { font-size: 17px; font-weight: 800; }
+.mode-info p { font-size: 13px; color: var(--text2); margin-top: 3px; line-height: 1.4; }
+.mode-arrow { margin-left: auto; color: var(--text3); font-size: 18px; }
+
+/* ── Flash level selector ── */
+.flash-level-bar {
+  display: flex; gap: 6px; padding: 0 16px 12px; flex-shrink: 0;
+}
+.flash-lvl-btn {
+  flex: 1; padding: 8px 4px; border-radius: 10px; border: 1.5px solid transparent;
+  background: var(--bg3); color: var(--text2);
+  font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 800;
+  cursor: pointer; transition: all 0.15s; text-align: center;
+}
+.flash-lvl-btn.active { background: var(--bg4); border-color: var(--coral); color: var(--coral); }
+
+/* ── Transitions ── */
+@keyframes slideUp { from { transform: translateY(40px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+@keyframes pop { 0%{transform:scale(0.92)} 60%{transform:scale(1.03)} 100%{transform:scale(1)} }
+.anim-up { animation: slideUp 0.35s cubic-bezier(0.22,1,0.36,1) both; }
+
+/* ── Modal overlay ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  display: flex; align-items: flex-end; justify-content: center;
+  z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.25s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal-sheet {
+  background: var(--bg2); border-radius: 24px 24px 0 0;
+  padding: 20px; width: 100%; max-width: 600px;
+  transform: translateY(100%); transition: transform 0.35s cubic-bezier(0.22,1,0.36,1);
+  padding-bottom: calc(20px + var(--safe-b));
+}
+.modal-overlay.open .modal-sheet { transform: translateY(0); }
+.modal-handle { width: 40px; height: 4px; background: var(--bg4); border-radius: 4px; margin: 0 auto 16px; }
+.modal-title { font-size: 18px; font-weight: 800; margin-bottom: 12px; }
+.modal-q { font-size: 16px; font-weight: 700; line-height: 1.5; margin-bottom: 14px; color: var(--text); }
+.modal-answer { font-size: 14px; line-height: 1.6; color: var(--text2); }
+.modal-close { margin-top: 16px; width: 100%; padding: 12px; background: var(--bg3); border: none; border-radius: var(--radius-sm); color: var(--text2); font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; }
+
+/* ── Empty state ── */
+.empty-state { text-align:center; padding: 40px 20px; color: var(--text3); }
+.empty-state .emoji { font-size: 40px; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══ HOME ═══ -->
+  <div class="screen active" id="screen-home">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <div class="top-bar h1" style="font-size:18px;font-weight:800;">📐 Геометрія</div>
+        <div class="subtitle">Підготовка до заліку · 7–9 клас</div>
+      </div>
+    </div>
+    <div class="scroll-area">
+      <div class="home-hero">
+        <h2>Готуйся розумно, здай на відмінно 🎯</h2>
+        <p>150 питань з геометрії за підручниками Істера. Три рівні складності.</p>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-value" style="color:var(--teal)">50</div>
+          <div class="stat-label">Початковий</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" style="color:var(--blue)">50</div>
+          <div class="stat-label">Середній</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" style="color:var(--amber)">50</div>
+          <div class="stat-label">Достатній</div>
+        </div>
+      </div>
+      <div class="mode-cards">
+        <div class="mode-card" onclick="goScreen('screen-list')">
+          <div class="mode-icon">📋</div>
+          <div class="mode-info">
+            <h3>Перелік питань</h3>
+            <p>Усі 150 питань з відповідями. Фільтрація за рівнем та пошук.</p>
+          </div>
+          <div class="mode-arrow">›</div>
+        </div>
+        <div class="mode-card" onclick="goScreen('screen-flash')">
+          <div class="mode-icon">🃏</div>
+          <div class="mode-info">
+            <h3>Флеш-картки</h3>
+            <p>Тапни — побачиш відповідь. Свайп вгору/вниз — наступне питання.</p>
+          </div>
+          <div class="mode-arrow">›</div>
+        </div>
+        <div class="mode-card" onclick="startExam()">
+          <div class="mode-icon">✏️</div>
+          <div class="mode-info">
+            <h3>Залік</h3>
+            <p>3 випадкові питання — по одному з кожного рівня.</p>
+          </div>
+          <div class="mode-arrow">›</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-item active" onclick="goScreen('screen-home')">
+        <span class="nav-icon">🏠</span><span class="nav-label">Головна</span>
+      </button>
+      <button class="nav-item" onclick="goScreen('screen-list')">
+        <span class="nav-icon">📋</span><span class="nav-label">Питання</span>
+      </button>
+      <button class="nav-item" onclick="goScreen('screen-flash')">
+        <span class="nav-icon">🃏</span><span class="nav-label">Картки</span>
+      </button>
+      <button class="nav-item" onclick="startExam()">
+        <span class="nav-icon">✏️</span><span class="nav-label">Залік</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══ LIST ═══ -->
+  <div class="screen" id="screen-list">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <div style="font-size:18px;font-weight:800;">📋 Питання</div>
+        <div class="subtitle" id="list-count">150 питань</div>
+      </div>
+    </div>
+    <div class="level-tabs">
+      <button class="level-pill active-all" onclick="filterList('all',this)">Усі</button>
+      <button class="level-pill" onclick="filterList('1',this)">Початковий</button>
+      <button class="level-pill" onclick="filterList('2',this)">Середній</button>
+      <button class="level-pill" onclick="filterList('3',this)">Достатній</button>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="list-search" placeholder="Пошук…" oninput="renderList()">
+    </div>
+    <div class="scroll-area" id="list-scroll" style="padding-top:8px;">
+      <!-- rendered by JS -->
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="goScreen('screen-home')"><span class="nav-icon">🏠</span><span class="nav-label">Головна</span></button>
+      <button class="nav-item active" onclick="goScreen('screen-list')"><span class="nav-icon">📋</span><span class="nav-label">Питання</span></button>
+      <button class="nav-item" onclick="goScreen('screen-flash')"><span class="nav-icon">🃏</span><span class="nav-label">Картки</span></button>
+      <button class="nav-item" onclick="startExam()"><span class="nav-icon">✏️</span><span class="nav-label">Залік</span></button>
+    </div>
+  </div>
+
+  <!-- ═══ FLASH ═══ -->
+  <div class="screen" id="screen-flash">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <div style="font-size:18px;font-weight:800;">🃏 Флеш-картки</div>
+      </div>
+    </div>
+    <div class="flash-level-bar">
+      <button class="flash-lvl-btn active" onclick="setFlashLevel('all',this)">Усі</button>
+      <button class="flash-lvl-btn" onclick="setFlashLevel('1',this)" style="color:var(--teal)">П</button>
+      <button class="flash-lvl-btn" onclick="setFlashLevel('2',this)" style="color:var(--blue)">С</button>
+      <button class="flash-lvl-btn" onclick="setFlashLevel('3',this)" style="color:var(--amber)">Д</button>
+    </div>
+    <div class="flash-meta">
+      <span class="flash-counter" id="flash-counter">1 / 150</span>
+      <span class="flash-level-badge b1" id="flash-lvl-badge">П</span>
+    </div>
+    <div class="flash-hint" id="flash-hint">Тапни картку — побачиш відповідь · Свайп ↑↓ — наступне/попереднє питання · Свайп ←→ — зміна рівня</div>
+    <div class="flash-stage" id="flash-stage">
+      <div class="swipe-indicator up" id="si-up">↑</div>
+      <div class="swipe-indicator down" id="si-down">↓</div>
+      <div class="swipe-indicator left" id="si-left">←</div>
+      <div class="swipe-indicator right" id="si-right">→</div>
+      <div class="flash-card-wrap">
+        <div class="flash-card" id="flash-card" onclick="flipCard()">
+          <div class="flash-q-label">Питання</div>
+          <div class="flash-q-text" id="flash-q"></div>
+          <div class="flash-tap-hint" id="flash-tap-hint">👆 Тапни для відповіді</div>
+          <div class="flash-a-label" id="flash-a-label" style="display:none">Відповідь</div>
+          <div class="flash-a-text" id="flash-a" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="goScreen('screen-home')"><span class="nav-icon">🏠</span><span class="nav-label">Головна</span></button>
+      <button class="nav-item" onclick="goScreen('screen-list')"><span class="nav-icon">📋</span><span class="nav-label">Питання</span></button>
+      <button class="nav-item active" onclick="goScreen('screen-flash')"><span class="nav-icon">🃏</span><span class="nav-label">Картки</span></button>
+      <button class="nav-item" onclick="startExam()"><span class="nav-icon">✏️</span><span class="nav-label">Залік</span></button>
+    </div>
+  </div>
+
+  <!-- ═══ EXAM ═══ -->
+  <div class="screen" id="screen-exam">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <div style="font-size:18px;font-weight:800;">✏️ Залік</div>
+        <div class="subtitle">Перевір себе</div>
+      </div>
+    </div>
+    <div class="scroll-area">
+      <div class="exam-container" id="exam-container">
+        <!-- rendered by JS -->
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="goScreen('screen-home')"><span class="nav-icon">🏠</span><span class="nav-label">Головна</span></button>
+      <button class="nav-item" onclick="goScreen('screen-list')"><span class="nav-icon">📋</span><span class="nav-label">Питання</span></button>
+      <button class="nav-item" onclick="goScreen('screen-flash')"><span class="nav-icon">🃏</span><span class="nav-label">Картки</span></button>
+      <button class="nav-item active" onclick="startExam()"><span class="nav-icon">✏️</span><span class="nav-label">Залік</span></button>
+    </div>
+  </div>
+
+  <!-- ═══ Answer Modal ═══ -->
+  <div class="modal-overlay" id="modal" onclick="closeModal(event)">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title" id="modal-title">Питання</div>
+      <div class="modal-q" id="modal-q"></div>
+      <div class="modal-answer" id="modal-a"></div>
+      <button class="modal-close" onclick="closeModal()">Закрити</button>
+    </div>
+  </div>
+
+</div>
+<script>
+// ═══════════════════════════════════════
+// DATA — 150 питань + відповіді
+// ═══════════════════════════════════════
+const QUESTIONS = [
+// ── ПОЧАТКОВИЙ 50 ──
+{l:1,t:"Базові поняття (7кл. §1–§3)",ref:"7кл.§1",
+ q:"Що називають відрізком? Що таке довжина відрізка та середина відрізка?",
+ a:"Відрізок — це частина прямої, обмежена двома точками (кінцями). Довжина відрізка — відстань між його кінцями. Середина відрізка — точка, яка ділить його на дві рівні частини."},
+{l:1,t:"Базові поняття (7кл. §1–§3)",ref:"7кл.§2",
+ q:"Що називають кутом? Назви його елементи. Що таке бісектриса кута?",
+ a:"Кут — геометрична фігура, утворена двома різними променями з одним початком (вершиною). Елементи: вершина і два боки (промені). Бісектриса — промінь, що виходить із вершини кута і ділить його на два рівні кути."},
+{l:1,t:"Базові поняття (7кл. §1–§3)",ref:"7кл.§2",
+ q:"Що таке розгорнутий кут? Чому він дорівнює?",
+ a:"Розгорнутий кут — кут, боки якого є протилежними променями. Він дорівнює 180°."},
+{l:1,t:"Базові поняття (7кл. §1–§3)",ref:"7кл.§3",
+ q:"Що таке перпендикулярні прямі? Що таке серединний перпендикуляр до відрізка?",
+ a:"Дві прямі називають перпендикулярними, якщо вони перетинаються під прямим кутом. Серединний перпендикуляр до відрізка — пряма, перпендикулярна до відрізка та що проходить через його середину."},
+{l:1,t:"Суміжні та вертикальні кути (7кл. §4–§5)",ref:"7кл.§4",
+ q:"Які кути називають суміжними?",
+ a:"Два кути називають суміжними, якщо вони мають спільну вершину, один спільний бік і два інших боки є продовженнями один одного (тобто утворюють розгорнутий кут)."},
+{l:1,t:"Суміжні та вертикальні кути (7кл. §4–§5)",ref:"7кл.§5",
+ q:"Які кути називають вертикальними?",
+ a:"Два кути називають вертикальними, якщо боки одного є продовженнями боків іншого. Вертикальні кути не мають спільних сторін і утворюються при перетині двох прямих."},
+{l:1,t:"Паралельні прямі (7кл. §7–§8)",ref:"7кл.§7",
+ q:"Що таке паралельні прямі? Що таке січна?",
+ a:"Дві прямі на площині називають паралельними, якщо вони не перетинаються. Пряма, що перетинає дві (або більше) прямих, називається січною."},
+{l:1,t:"Паралельні прямі (7кл. §7–§8)",ref:"7кл.§8",
+ q:"Які кути називають відповідними при перетині двох прямих січною?",
+ a:"Відповідними називають кути, що лежать по один бік від січної, один — між прямими (внутрішній), а другий — зовні (зовнішній), утворені різними прямими."},
+{l:1,t:"Паралельні прямі (7кл. §7–§8)",ref:"7кл.§8",
+ q:"Які кути називають внутрішніми різносторонніми та внутрішніми односторонніми?",
+ a:"Внутрішні різносторонні — обидва між прямими, по різні боки від січної. Внутрішні односторонні — обидва між прямими, по один бік від січної."},
+{l:1,t:"Трикутники (7кл. §11–§16)",ref:"7кл.§11",
+ q:"Що таке трикутник? Назви його елементи та види за сторонами і кутами.",
+ a:"Трикутник — многокутник з трьома вершинами, трьома сторонами і трьома кутами. За сторонами: рівносторонній, рівнобедрений, різносторонній. За кутами: гострокутний, прямокутний, тупокутний."},
+{l:1,t:"Трикутники (7кл. §11–§16)",ref:"7кл.§11",
+ q:"Що таке медіана, бісектриса та висота трикутника?",
+ a:"Медіана — відрізок від вершини до середини протилежної сторони. Бісектриса — відрізок від вершини кута до протилежної сторони, що ділить кут навпіл. Висота — перпендикуляр, проведений із вершини на протилежну сторону (або її продовження)."},
+{l:1,t:"Трикутники (7кл. §11–§16)",ref:"7кл.§13",
+ q:"Що таке рівнобедрений трикутник? Що таке його основа та бічні сторони?",
+ a:"Рівнобедрений трикутник — трикутник, у якого дві сторони рівні між собою. Ці рівні сторони називають бічними, а третю — основою."},
+{l:1,t:"Трикутники (7кл. §11–§16)",ref:"7кл.§16",
+ q:"Що таке прямокутний трикутник? Що таке катет і гіпотенуза?",
+ a:"Прямокутний трикутник — трикутник із прямим кутом. Сторони, що утворюють прямий кут, називають катетами, а сторону, що йому протилежна, — гіпотенузою."},
+{l:1,t:"Трикутники (7кл. §11–§16)",ref:"7кл.§18",
+ q:"Що таке зовнішній кут трикутника?",
+ a:"Зовнішній кут трикутника — кут, суміжний з одним із кутів трикутника, тобто утворений одною стороною і продовженням іншої сторони трикутника."},
+{l:1,t:"Коло та круг (7кл. §21–§22)",ref:"7кл.§21",
+ q:"Що таке коло та круг? Що таке радіус, діаметр і хорда кола?",
+ a:"Коло — замкнена крива, усі точки якої рівновіддалені від центра. Круг — частина площини, обмежена колом. Радіус — відрізок від центра до точки кола. Діаметр — хорда, що проходить через центр. Хорда — відрізок, що сполучає дві точки кола."},
+{l:1,t:"Коло та круг (7кл. §21–§22)",ref:"7кл.§21",
+ q:"Що таке дотична до кола та точка дотику?",
+ a:"Дотична до кола — пряма, що має з колом лише одну спільну точку. Ця спільна точка називається точкою дотику."},
+{l:1,t:"Коло та круг (7кл. §21–§22)",ref:"7кл.§22",
+ q:"Що таке центральний та вписаний кут? Що таке дуга та її градусна міра?",
+ a:"Центральний кут — кут із вершиною в центрі кола, боки якого — радіуси. Вписаний кут — кут із вершиною на колі, боки якого — хорди. Дуга — частина кола між двома точками. Градусна міра дуги — центральний кут, на який вона спирається."},
+{l:1,t:"Вписане та описане коло (7кл. §23–§24)",ref:"7кл.§23",
+ q:"Що значить «коло вписане в трикутник»? Що значить «коло описане навколо трикутника»?",
+ a:"Коло вписане в трикутник — коло всередині трикутника, що дотикається до всіх трьох його сторін. Коло описане навколо трикутника — коло, що проходить через усі три вершини трикутника."},
+{l:1,t:"Чотирикутники (8кл. §1–§6)",ref:"8кл.§1",
+ q:"Що таке чотирикутник? Що таке його діагоналі, суміжні та протилежні кути?",
+ a:"Чотирикутник — многокутник із чотирма вершинами, чотирма сторонами і чотирма кутами. Діагоналі — відрізки, що сполучають несусідні вершини. Суміжні кути — кути, що мають спільну сторону. Протилежні — кути без спільної сторони."},
+{l:1,t:"Чотирикутники (8кл. §1–§6)",ref:"8кл.§1",
+ q:"Що таке опуклий і неопуклий чотирикутник?",
+ a:"Опуклий чотирикутник — всі кути менші за 180°, діагоналі перетинаються всередині. Неопуклий — один із кутів більший за 180°."},
+{l:1,t:"Чотирикутники (8кл. §1–§6)",ref:"8кл.§2",
+ q:"Що називають паралелограмом? Що таке його висота?",
+ a:"Паралелограм — чотирикутник, у якого протилежні сторони попарно паралельні. Висота — перпендикуляр між двома паралельними сторонами (основою і протилежною до неї)."},
+{l:1,t:"Чотирикутники (8кл. §1–§6)",ref:"8кл.§3",
+ q:"Що називають прямокутником?",
+ a:"Прямокутник — паралелограм, у якого всі чотири кути прямі (по 90°)."},
+{l:1,t:"Чотирикутники (8кл. §1–§6)",ref:"8кл.§4",
+ q:"Що називають ромбом?",
+ a:"Ромб — паралелограм, у якого всі чотири сторони рівні між собою."},
+{l:1,t:"Чотирикутники (8кл. §1–§6)",ref:"8кл.§5",
+ q:"Що називають квадратом?",
+ a:"Квадрат — прямокутник, у якого всі сторони рівні (або ромб, усі кути якого прямі)."},
+{l:1,t:"Чотирикутники (8кл. §1–§6)",ref:"8кл.§6",
+ q:"Що таке трапеція? Що таке її основи, бічні сторони і середня лінія?",
+ a:"Трапеція — чотирикутник, у якого дві сторони паралельні, а дві — ні. Паралельні сторони — основи, непаралельні — бічні сторони. Середня лінія — відрізок, що сполучає середини бічних сторін."},
+{l:1,t:"Чотирикутники (8кл. §1–§6)",ref:"8кл.§6",
+ q:"Що таке рівнобедрена трапеція?",
+ a:"Рівнобедрена трапеція — трапеція, у якої бічні сторони рівні між собою."},
+{l:1,t:"Подібність (8кл. §12–§13)",ref:"8кл.§13",
+ q:"Що таке подібні трикутники? Що таке коефіцієнт подібності?",
+ a:"Два трикутники називають подібними, якщо їхні кути рівні попарно, а відповідні сторони пропорційні. Коефіцієнт подібності — відношення відповідних сторін подібних трикутників."},
+{l:1,t:"Тригонометрія (8кл. §19)",ref:"8кл.§19",
+ q:"Дай означення синуса гострого кута прямокутного трикутника.",
+ a:"Синус гострого кута прямокутного трикутника — відношення катета, протилежного цьому куту, до гіпотенузи: sin α = протилежний катет / гіпотенуза."},
+{l:1,t:"Тригонометрія (8кл. §19)",ref:"8кл.§19",
+ q:"Дай означення косинуса гострого кута прямокутного трикутника.",
+ a:"Косинус гострого кута прямокутного трикутника — відношення катета, прилеглого до цього кута, до гіпотенузи: cos α = прилеглий катет / гіпотенуза."},
+{l:1,t:"Тригонометрія (8кл. §19)",ref:"8кл.§19",
+ q:"Дай означення тангенса гострого кута прямокутного трикутника.",
+ a:"Тангенс гострого кута прямокутного трикутника — відношення протилежного катета до прилеглого: tg α = протилежний катет / прилеглий катет."},
+{l:1,t:"Площі (8кл. §22–§26)",ref:"8кл.§22",
+ q:"Що таке площа многокутника? Сформулюй основні властивості площі.",
+ a:"Площа — число, що характеризує розмір плоскої фігури. Властивості: 1) площа ≥ 0; 2) рівні фігури мають рівні площі; 3) площа суміщення = сума площ частин; 4) площа квадрата зі стороною 1 = 1."},
+{l:1,t:"Площі (8кл. §22–§26)",ref:"8кл.§22",
+ q:"Запиши формулу площі прямокутника і квадрата.",
+ a:"Площа прямокутника: S = a · b (добуток суміжних сторін). Площа квадрата: S = a² (квадрат сторони)."},
+{l:1,t:"Площі (8кл. §22–§26)",ref:"8кл.§24",
+ q:"Запиши формулу площі паралелограма через основу і висоту.",
+ a:"S = a · h, де a — основа паралелограма, h — висота, проведена до цієї основи."},
+{l:1,t:"Площі (8кл. §22–§26)",ref:"8кл.§25",
+ q:"Запиши формулу площі трикутника через основу і висоту.",
+ a:"S = ½ · a · h, де a — основа трикутника, h — висота, проведена до цієї основи."},
+{l:1,t:"Площі (8кл. §22–§26)",ref:"8кл.§25",
+ q:"Запиши формулу площі ромба через його діагоналі.",
+ a:"S = (d₁ · d₂) / 2, де d₁ і d₂ — діагоналі ромба."},
+{l:1,t:"Площі (8кл. §22–§26)",ref:"8кл.§26",
+ q:"Запиши формулу площі трапеції.",
+ a:"S = ½ · (a + b) · h, де a і b — основи трапеції, h — висота (відстань між основами)."},
+{l:1,t:"Метод координат (9кл. §1)",ref:"9кл.§1",
+ q:"Що таке координати точки на площині? Що таке абсциса та ордината?",
+ a:"Координати точки A — пара чисел (x; y), що однозначно визначають її положення на площині. Абсциса — перша координата x (відстань до осі Oy). Ордината — друга координата y (відстань до осі Ox)."},
+{l:1,t:"Метод координат (9кл. §1)",ref:"9кл.§1",
+ q:"Як визначити, у якій координатній чверті лежить точка?",
+ a:"I чверть: x>0, y>0. II чверть: x<0, y>0. III чверть: x<0, y<0. IV чверть: x>0, y<0."},
+{l:1,t:"Вектори (9кл. §6–§7)",ref:"9кл.§6",
+ q:"Що таке вектор? Що таке його початок, кінець і модуль?",
+ a:"Вектор — направлений відрізок. Початок (хвіст) і кінець (стрілка) визначають напрям. Модуль (довжина) вектора AB — це довжина відрізка AB."},
+{l:1,t:"Вектори (9кл. §6–§7)",ref:"9кл.§6",
+ q:"Що таке рівні вектори? Що таке нульовий вектор?",
+ a:"Рівні вектори — однаковий напрям і однаковий модуль. Нульовий вектор — вектор, початок і кінець якого збігаються (модуль = 0, напрям довільний)."},
+{l:1,t:"Вектори (9кл. §6–§7)",ref:"9кл.§6",
+ q:"Що таке колінеарні вектори? Що означає ā ↑↑ b̄ та ā ↑↓ b̄?",
+ a:"Колінеарні вектори — лежать на паралельних прямих або на одній прямій. ā ↑↑ b̄ — співнапрямлені (однаковий напрям). ā ↑↓ b̄ — протилежно напрямлені."},
+{l:1,t:"Вектори (9кл. §7–§8)",ref:"9кл.§7",
+ q:"Що таке координати вектора? Як записують суму та різницю векторів у координатах?",
+ a:"Координати вектора AB = (x₂−x₁; y₂−y₁). Сума: ā(x₁;y₁) + b̄(x₂;y₂) = (x₁+x₂; y₁+y₂). Різниця: ā − b̄ = (x₁−x₂; y₁−y₂)."},
+{l:1,t:"Вектори (9кл. §9–§10)",ref:"9кл.§9",
+ q:"Що таке добуток вектора на число? Як його обчислити в координатах?",
+ a:"Добуток вектора ā(x; y) на число λ — вектор λā(λx; λy). Модуль: |λā| = |λ|·|ā|. Якщо λ>0 — співнапрямлений, λ<0 — протилежно напрямлений."},
+{l:1,t:"Вектори (9кл. §10)",ref:"9кл.§10",
+ q:"Що таке скалярний добуток векторів? Як його обчислити в координатах?",
+ a:"Скалярний добуток ā·b̄ = x₁x₂ + y₁y₂. Також: ā·b̄ = |ā|·|b̄|·cos φ, де φ — кут між векторами."},
+{l:1,t:"Тригонометрія (9кл. §2)",ref:"9кл.§2",
+ q:"Як визначають синус і косинус кута від 0° до 180° через одиничне півколо?",
+ a:"На одиничному півколі (радіус 1) точка B(x; y) відповідає куту α. Тоді: sin α = y (ордината), cos α = x (абсциса точки B)."},
+{l:1,t:"Правильні многокутники (9кл. §15–§16)",ref:"9кл.§15",
+ q:"Що таке правильний многокутник? Що таке центр правильного многокутника?",
+ a:"Правильний многокутник — опуклий многокутник, у якого всі сторони рівні й усі кути рівні. Центр — точка, рівновіддалена від усіх вершин (і від усіх сторін)."},
+{l:1,t:"Правильні многокутники (9кл. §15–§16)",ref:"9кл.§15",
+ q:"Що таке вписане та описане кола правильного многокутника?",
+ a:"Вписане коло — коло всередині многокутника, що дотикається до всіх сторін (радіус r). Описане коло — коло, що проходить через всі вершини (радіус R)."},
+{l:1,t:"Коло і круг (9кл. §16–§17)",ref:"9кл.§16",
+ q:"Що таке довжина кола? Запиши формулу довжини кола з радіусом r.",
+ a:"Довжина кола — периметр кола. Формула: C = 2πr = πd, де r — радіус, d — діаметр."},
+{l:1,t:"Коло і круг (9кл. §16–§17)",ref:"9кл.§17",
+ q:"Що таке площа круга? Запиши формулу площі круга з радіусом r.",
+ a:"Площа круга — площа частини площини, обмеженої колом. Формула: S = πr²."},
+{l:1,t:"Коло і круг (9кл. §16–§17)",ref:"9кл.§17",
+ q:"Запиши формулу довжини дуги і площі кругового сектора.",
+ a:"Довжина дуги: l = πRα/180°, де α — градусна міра дуги. Площа сектора: S = πR²α/360°."},
+
+// ── СЕРЕДНІЙ 50 ──
+{l:2,t:"Суміжні та вертикальні кути (7кл.)",ref:"7кл.§4",
+ q:"Сформулюй теорему про властивість суміжних кутів та два її наслідки.",
+ a:"Теорема: сума суміжних кутів дорівнює 180°. Наслідок 1: кут, суміжний з прямим кутом, є прямим. Наслідок 2: кут, суміжний з гострим, є тупим; суміжний з тупим — гострим."},
+{l:2,t:"Суміжні та вертикальні кути (7кл.)",ref:"7кл.§5",
+ q:"Сформулюй теорему про властивість вертикальних кутів.",
+ a:"Вертикальні кути рівні між собою."},
+{l:2,t:"Паралельні прямі — ознаки (7кл. §8)",ref:"7кл.§8",
+ q:"Сформулюй теорему-ознаку паралельності прямих (через рівні відповідні кути) і три наслідки з неї.",
+ a:"Якщо при перетині двох прямих січною відповідні кути рівні, то прямі паралельні. Наслідок 1: якщо внутрішні різносторонні кути рівні — прямі паралельні. Наслідок 2: якщо сума внутрішніх односторонніх = 180° — паралельні. Наслідок 3: дві прямі, перпендикулярні до третьої, паралельні."},
+{l:2,t:"Паралельні прямі — властивості (7кл. §9)",ref:"7кл.§9",
+ q:"Сформулюй теорему 1: дві прямі, паралельні третій, паралельні між собою.",
+ a:"Теорема 1: якщо дві прямі паралельні третій прямій, то вони паралельні одна одній."},
+{l:2,t:"Паралельні прямі — властивості (7кл. §9)",ref:"7кл.§9",
+ q:"Сформулюй теорему 2 і наслідки 1–2 про кути при паралельних прямих.",
+ a:"Теорема 2: відповідні кути при паралельних прямих і січній рівні. Наслідок 1: внутрішні різносторонні кути рівні. Наслідок 2: сума внутрішніх односторонніх кутів = 180°."},
+{l:2,t:"Рівнобедрений трикутник (7кл. §13–§15)",ref:"7кл.§13",
+ q:"Сформулюй теорему 1 про властивість кутів рівнобедреного трикутника і наслідок з неї.",
+ a:"Теорема 1: у рівнобедреному трикутнику кути при основі рівні. Наслідок: у рівносторонньому трикутнику всі кути рівні (по 60°)."},
+{l:2,t:"Рівнобедрений трикутник (7кл. §13–§15)",ref:"7кл.§13",
+ q:"Сформулюй теорему 2 — ознаку рівнобедреного трикутника — і наслідок.",
+ a:"Теорема 2: якщо в трикутнику два кути рівні, то він рівнобедрений. Наслідок: якщо всі три кути рівні, то трикутник рівносторонній."},
+{l:2,t:"Рівнобедрений трикутник (7кл. §13–§15)",ref:"7кл.§15",
+ q:"Сформулюй теорему про властивість бісектриси рівнобедреного трикутника та два її наслідки.",
+ a:"Теорема: бісектриса рівнобедреного трикутника, проведена до основи, є одночасно медіаною і висотою. Наслідок 1: медіана до основи є висотою і бісектрисою. Наслідок 2: висота до основи є медіаною і бісектрисою."},
+{l:2,t:"Ознаки рівності трикутників (7кл. §12, §16)",ref:"7кл.§12",
+ q:"Сформулюй першу ознаку рівності трикутників (дві сторони і кут між ними).",
+ a:"Якщо дві сторони і кут між ними одного трикутника дорівнюють відповідно двом сторонам і куту між ними іншого трикутника, то такі трикутники рівні."},
+{l:2,t:"Ознаки рівності трикутників (7кл. §12, §16)",ref:"7кл.§12",
+ q:"Сформулюй другу ознаку рівності трикутників (сторона і два прилеглі кути).",
+ a:"Якщо сторона і два прилеглих до неї кути одного трикутника дорівнюють відповідно стороні і двом прилеглим до неї кутам іншого трикутника, то такі трикутники рівні."},
+{l:2,t:"Ознаки рівності трикутників (7кл. §12, §16)",ref:"7кл.§16",
+ q:"Сформулюй третю ознаку рівності трикутників (три сторони).",
+ a:"Якщо три сторони одного трикутника відповідно дорівнюють трьом сторонам іншого трикутника, то такі трикутники рівні."},
+{l:2,t:"Ознаки рівності трикутників (7кл. §12, §16)",ref:"7кл.§19",
+ q:"Сформулюй ознаку рівності прямокутних трикутників за катетом і гіпотенузою.",
+ a:"Якщо катет і гіпотенуза одного прямокутного трикутника дорівнюють відповідно катету і гіпотенузі іншого, то такі трикутники рівні."},
+{l:2,t:"Кути трикутника (7кл. §17–§18)",ref:"7кл.§17",
+ q:"Сформулюй теорему про суму кутів трикутника і наслідок з неї.",
+ a:"Теорема: сума кутів трикутника дорівнює 180°. Наслідок: у будь-якому трикутнику принаймні два кути гострі; трикутник не може мати більше одного прямого або тупого кута."},
+{l:2,t:"Кути трикутника (7кл. §17–§18)",ref:"7кл.§18",
+ q:"Сформулюй теорему 1 про властивість зовнішнього кута трикутника і наслідок.",
+ a:"Теорема 1: зовнішній кут трикутника дорівнює сумі двох внутрішніх кутів, не суміжних з ним. Наслідок: зовнішній кут трикутника більший за будь-який внутрішній кут, не суміжний з ним."},
+{l:2,t:"Кути трикутника (7кл. §17–§18)",ref:"7кл.§18",
+ q:"Сформулюй теорему 2 про співвідношення між сторонами і кутами трикутника.",
+ a:"У трикутнику: 1) проти більшої сторони лежить більший кут; 2) проти більшого кута лежить більша сторона."},
+{l:2,t:"Нерівність трикутника (7кл. §20)",ref:"7кл.§20",
+ q:"Сформулюй теорему — нерівність трикутника — і наслідок.",
+ a:"Теорема: кожна сторона трикутника менша від суми двох інших його сторін. Наслідок: кожна зі сторін трикутника більша за різницю двох інших його сторін."},
+{l:2,t:"Коло (7кл. §22–§24)",ref:"7кл.§22",
+ q:"Сформулюй теореми 1–4 про властивості діаметра кола.",
+ a:"Т1: діаметр є найбільшою хордою. Т2: діаметр видно з будь-якої точки кола під прямим кутом. Т3: діаметр, перпендикулярний до хорди, ділить її навпіл. Т4: діаметр, що проходить через середину хорди (не діаметра), перпендикулярний до неї."},
+{l:2,t:"Коло (7кл. §22–§24)",ref:"7кл.§22",
+ q:"Сформулюй теорему про властивість вписаного кута.",
+ a:"Вписаний кут вимірюється половиною дуги, на яку він спирається (тобто дорівнює половині центрального кута, що спирається на ту саму дугу)."},
+{l:2,t:"Коло (7кл. §22–§24)",ref:"7кл.§22",
+ q:"Сформулюй теорему 1 про дотичну та теорему 3 про рівність відрізків дотичних.",
+ a:"Т1: дотична до кола перпендикулярна до радіуса, проведеного в точку дотику. Т3: відрізки дотичних, проведених з однієї зовнішньої точки до кола, рівні між собою."},
+{l:2,t:"Вписане і описане коло (7кл. §23–§24)",ref:"7кл.§23",
+ q:"Сформулюй теорему про вписане коло трикутника і два наслідки (де центр).",
+ a:"Теорема: у будь-який трикутник можна вписати коло. Наслідок 1: бісектриси трикутника перетинаються в одній точці. Наслідок 2: центром вписаного кола є точка перетину бісектрис трикутника."},
+{l:2,t:"Вписане і описане коло (7кл. §23–§24)",ref:"7кл.§24",
+ q:"Сформулюй теорему про описане коло трикутника і два наслідки (де центр).",
+ a:"Теорема: навколо будь-якого трикутника можна описати коло. Наслідок 1: серединні перпендикуляри до сторін трикутника перетинаються в одній точці. Наслідок 2: центром описаного кола є точка перетину серединних перпендикулярів."},
+{l:2,t:"Чотирикутники (8кл.)",ref:"8кл.§1",
+ q:"Сформулюй теорему про суму кутів чотирикутника.",
+ a:"Сума кутів будь-якого чотирикутника дорівнює 360°."},
+{l:2,t:"Чотирикутники (8кл.)",ref:"8кл.§2",
+ q:"Сформулюй 5 властивостей паралелограма.",
+ a:"1) Сума будь-яких двох сусідніх кутів = 180°. 2) Паралелограм є опуклим чотирикутником. 3) Протилежні сторони рівні й паралельні. 4) Протилежні кути рівні. 5) Діагоналі точкою перетину діляться навпіл."},
+{l:2,t:"Чотирикутники (8кл.)",ref:"8кл.§2",
+ q:"Сформулюй ознаки паралелограма (перерахуй усі).",
+ a:"1) Якщо дві сторони рівні й паралельні — паралелограм. 2) Якщо обидві пари протилежних сторін рівні — паралелограм. 3) Якщо діагоналі точкою перетину діляться навпіл — паралелограм. 4) Якщо обидві пари протилежних кутів рівні — паралелограм."},
+{l:2,t:"Чотирикутники (8кл.)",ref:"8кл.§3",
+ q:"Сформулюй теорему-ознаку прямокутника і властивість його діагоналей.",
+ a:"Ознака: якщо у паралелограмі 1) усі кути рівні, або 2) один кут прямий, або 3) діагоналі рівні — то він є прямокутником. Властивість: діагоналі прямокутника рівні й точкою перетину діляться навпіл."},
+{l:2,t:"Чотирикутники (8кл.)",ref:"8кл.§4",
+ q:"Сформулюй властивості ромба та його ознаки.",
+ a:"Властивості: 1) усі сторони рівні; 2) діагоналі перпендикулярні; 3) кожна діагональ ділить кути навпіл. Ознаки: паралелограм є ромбом, якщо 1) усі сторони рівні, або 2) діагоналі взаємно перпендикулярні."},
+{l:2,t:"Чотирикутники (8кл.)",ref:"8кл.§5",
+ q:"Сформулюй 6 властивостей квадрата і 2 ознаки.",
+ a:"Властивості: 1) усі сторони рівні; 2) усі кути прямі; 3) діагоналі рівні; 4) діагоналі ⊥; 5) діагоналі ділять кути навпіл (по 45°); 6) центр = перетин діагоналей, рівновіддалений від вершин. Ознаки: 1) прямокутник з ⊥ діагоналями; 2) ромб з рівними діагоналями."},
+{l:2,t:"Трапеція (8кл. §6)",ref:"8кл.§6",
+ q:"Сформулюй властивість суми кутів трапеції, прилеглих до бічної сторони.",
+ a:"Сума кутів трапеції, прилеглих до однієї бічної сторони, дорівнює 180°."},
+{l:2,t:"Трапеція (8кл. §6)",ref:"8кл.§6",
+ q:"Сформулюй властивості рівнобедреної трапеції (кути та діагоналі).",
+ a:"1) Кути при кожній основі рівні між собою. 2) Діагоналі рівнобедреної трапеції рівні між собою."},
+{l:2,t:"Трапеція (8кл. §6)",ref:"8кл.§6",
+ q:"Сформулюй теорему про середню лінію трапеції.",
+ a:"Середня лінія трапеції паралельна основам і дорівнює їх напівсумі: m = (a+b)/2."},
+{l:2,t:"Вписаний і описаний чотирикутник (8кл. §7–§8)",ref:"8кл.§7",
+ q:"Сформулюй теорему про кути вписаного чотирикутника і наслідки.",
+ a:"Теорема: сума протилежних кутів вписаного чотирикутника дорівнює 180°. Наслідок 1: навколо будь-якого прямокутника можна описати коло. Наслідок 2: навколо рівнобедреної трапеції можна описати коло."},
+{l:2,t:"Вписаний і описаний чотирикутник (8кл. §7–§8)",ref:"8кл.§8",
+ q:"Сформулюй теорему про сторони описаного чотирикутника.",
+ a:"У описаному чотирикутнику суми протилежних сторін рівні між собою: AB + CD = BC + AD."},
+{l:2,t:"Подібність (8кл. §9, §12–§14)",ref:"8кл.§9",
+ q:"Сформулюй просту теорему Фалеса і узагальнену теорему Фалеса.",
+ a:"Проста: якщо паралельні прямі перетинають сторони кута, то вони відтинають рівні відрізки на одній стороні — рівні відрізки й на іншій. Узагальнена: паралельні прямі відтинають на сторонах кута пропорційні відрізки."},
+{l:2,t:"Подібність (8кл. §9, §12–§14)",ref:"8кл.§13",
+ q:"Сформулюй першу ознаку подібності трикутників (два кути).",
+ a:"Якщо два кути одного трикутника дорівнюють двом кутам іншого трикутника, то такі трикутники подібні."},
+{l:2,t:"Подібність (8кл. §9, §12–§14)",ref:"8кл.§13",
+ q:"Сформулюй другу ознаку подібності трикутників (дві сторони і кут).",
+ a:"Якщо два боки одного трикутника пропорційні двом бокам іншого і кути між цими боками рівні, то трикутники подібні."},
+{l:2,t:"Подібність (8кл. §9, §12–§14)",ref:"8кл.§14",
+ q:"Сформулюй третю ознаку подібності трикутників (три сторони пропорційні).",
+ a:"Якщо три сторони одного трикутника пропорційні трьом сторонам іншого, то такі трикутники подібні."},
+{l:2,t:"Теорема Піфагора (8кл. §17–§18)",ref:"8кл.§17",
+ q:"Сформулюй теорему Піфагора.",
+ a:"У прямокутному трикутнику квадрат гіпотенузи дорівнює сумі квадратів катетів: c² = a² + b²."},
+{l:2,t:"Теорема Піфагора (8кл. §17–§18)",ref:"8кл.§18",
+ q:"Сформулюй обернену теорему Піфагора.",
+ a:"Якщо квадрат однієї сторони трикутника дорівнює сумі квадратів двох інших сторін, то трикутник прямокутний, і прямий кут лежить проти першої сторони."},
+{l:2,t:"Площа (8кл. §22–§26)",ref:"8кл.§22",
+ q:"Сформулюй теорему про площу прямокутника.",
+ a:"Площа прямокутника дорівнює добутку його суміжних сторін: S = ab."},
+{l:2,t:"Площа (8кл. §22–§26)",ref:"8кл.§24",
+ q:"Сформулюй теорему про площу паралелограма.",
+ a:"Площа паралелограма дорівнює добутку його основи на висоту, проведену до цієї основи: S = ah."},
+{l:2,t:"Метод координат (9кл. §1–§5)",ref:"9кл.§1",
+ q:"Запиши формулу відстані між двома точками A(x₁; y₁) і B(x₂; y₂).",
+ a:"AB = √((x₂−x₁)² + (y₂−y₁)²)"},
+{l:2,t:"Метод координат (9кл. §1–§5)",ref:"9кл.§1",
+ q:"Запиши формули координат середини відрізка AB.",
+ a:"Середина M відрізка AB: xₘ = (x₁+x₂)/2, yₘ = (y₁+y₂)/2."},
+{l:2,t:"Метод координат (9кл. §1–§5)",ref:"9кл.§3",
+ q:"Запиши рівняння кола з центром у точці O(a; b) і радіусом r.",
+ a:"(x−a)² + (y−b)² = r². Якщо центр у початку координат: x² + y² = r²."},
+{l:2,t:"Метод координат (9кл. §1–§5)",ref:"9кл.§4",
+ q:"Запиши рівняння прямої, що проходить через дві точки A(x₁; y₁) і B(x₂; y₂).",
+ a:"(x−x₁)/(x₂−x₁) = (y−y₁)/(y₂−y₁), якщо x₁≠x₂ і y₁≠y₂. Якщо x₁=x₂ — пряма x=x₁. Якщо y₁=y₂ — пряма y=y₁."},
+{l:2,t:"Метод координат (9кл. §1–§5)",ref:"9кл.§4",
+ q:"Що таке кутовий коефіцієнт прямої? Запиши рівняння прямої y = kx + b.",
+ a:"Кутовий коефіцієнт k = tg α, де α — кут нахилу прямої до осі Ox. Геометричний зміст: k показує крутизну (нахил) прямої. Рівняння y = kx + b — пряма з кутовим коефіцієнтом k і відрізком b на осі Oy."},
+{l:2,t:"Тригонометрія (9кл. §2)",ref:"9кл.§2",
+ q:"Сформулюй тотожність: sin(90°−α) = cosα та cos(90°−α) = sinα.",
+ a:"Для кутів, що доповнюють одне одного до 90°: sin(90°−α) = cosα та cos(90°−α) = sinα. Це означає, що синус кута дорівнює косинусу доповняльного кута і навпаки."},
+{l:2,t:"Вектори (9кл. §8–§10)",ref:"9кл.§8",
+ q:"Сформулюй властивості суми векторів (переставна і сполучна).",
+ a:"Переставна: ā + b̄ = b̄ + ā. Сполучна: (ā + b̄) + c̄ = ā + (b̄ + c̄). Сума вектора з нульовим: ā + 0̄ = ā."},
+{l:2,t:"Вектори (9кл. §9)",ref:"9кл.§9",
+ q:"Сформулюй теорему про добуток вектора на число: модуль та напрям.",
+ a:"Модуль вектора λā дорівнює |λ|·|ā|. Напрям: якщо λ>0 — вектор λā співнапрямлений з ā; якщо λ<0 — протилежно напрямлений."},
+{l:2,t:"Вектори (9кл. §10)",ref:"9кл.§10",
+ q:"Сформулюй властивості скалярного добутку векторів.",
+ a:"1) ā·b̄ = b̄·ā (переставна). 2) (λā)·b̄ = λ(ā·b̄). 3) (ā+b̄)·c̄ = ā·c̄ + b̄·c̄ (розподільна). 4) ā·ā = |ā|² (скалярний квадрат = квадрат модуля)."},
+{l:2,t:"Вектори (9кл. §10)",ref:"9кл.§10",
+ q:"Сформулюй умову перпендикулярності двох ненульових векторів через скалярний добуток.",
+ a:"Два ненульових вектори ā і b̄ перпендикулярні тоді й тільки тоді, коли їх скалярний добуток дорівнює нулю: ā·b̄ = 0, тобто x₁x₂ + y₁y₂ = 0."},
+{l:2,t:"Правильні многокутники (9кл. §15)",ref:"9кл.§15",
+ q:"Сформулюй теорему: навколо кожного правильного многокутника можна описати коло та в нього можна вписати коло.",
+ a:"Навколо будь-якого правильного n-кутника можна описати коло (центр — центр многокутника, радіус R — відстань до вершини), і в нього можна вписати коло (радіус r — відстань до середини сторони)."},
+
+// ── ДОСТАТНІЙ 50 ──
+{l:3,t:"Дотична до кола (7кл. §22)",ref:"7кл.§22",
+ q:"Сформулюй теорему 2 про властивість бісектриси кута.",
+ a:"Теорема: будь-яка точка бісектриси кута рівновіддалена від сторін цього кута (відстань вимірюється перпендикуляром)."},
+{l:3,t:"Дотична до кола (7кл. §22)",ref:"7кл.§22",
+ q:"Сформулюй теорему 2, обернену до теореми про дотичну.",
+ a:"Якщо пряма проходить через кінець радіуса кола і перпендикулярна до цього радіуса, то ця пряма є дотичною до кола."},
+{l:3,t:"Подібність — наслідки (8кл.)",ref:"8кл.§9",
+ q:"Сформулюй теорему про середню лінію трикутника.",
+ a:"Середня лінія трикутника (відрізок, що сполучає середини двох сторін) паралельна третій стороні і дорівнює її половині."},
+{l:3,t:"Подібність — наслідки (8кл.)",ref:"8кл.§13",
+ q:"Сформулюй теорему про відношення площ подібних трикутників.",
+ a:"Відношення площ подібних трикутників дорівнює квадрату коефіцієнта подібності: S₁/S₂ = k²."},
+{l:3,t:"Подібність — наслідки (8кл.)",ref:"8кл.§14",
+ q:"Сформулюй теорему про відношення периметрів подібних трикутників.",
+ a:"Відношення периметрів подібних трикутників дорівнює коефіцієнту подібності: P₁/P₂ = k."},
+{l:3,t:"Подібність — наслідки (8кл.)",ref:"8кл.§16",
+ q:"Сформулюй теорему про властивість бісектриси трикутника.",
+ a:"Бісектриса трикутника ділить протилежну сторону на відрізки, пропорційні двом іншим сторонам: BL/LC = AB/AC."},
+{l:3,t:"Середні пропорційні відрізки (8кл. §15)",ref:"8кл.§15",
+ q:"Сформулюй лему про висоту прямокутного трикутника.",
+ a:"Висота прямокутного трикутника, проведена з вершини прямого кута до гіпотенузи, розбиває трикутник на два прямокутних трикутники, кожний з яких подібний до початкового трикутника."},
+{l:3,t:"Середні пропорційні відрізки (8кл. §15)",ref:"8кл.§15",
+ q:"Запиши формули для висоти і проекцій катетів у прямокутному трикутнику.",
+ a:"h² = m·n (висота — середнє пропорційне між проекціями катетів на гіпотенузу). a² = m·c; b² = n·c (кожний катет — середнє пропорційне між гіпотенузою і своєю проекцією)."},
+{l:3,t:"Площа трикутника (8кл. §25)",ref:"8кл.§25",
+ q:"Сформулюй теорему 1: площа трикутника через дві сторони і кут між ними.",
+ a:"Площа трикутника дорівнює половині добутку двох його сторін на синус кута між ними: S = ½·a·b·sinC."},
+{l:3,t:"Площа трикутника (8кл. §25)",ref:"8кл.§25",
+ q:"Запиши формулу Герона для площі трикутника.",
+ a:"S = √(p(p−a)(p−b)(p−c)), де p = (a+b+c)/2 — напівпериметр, a, b, c — сторони трикутника."},
+{l:3,t:"Площа трикутника (8кл. §25)",ref:"8кл.§25",
+ q:"Запиши формулу площі трикутника через радіус описаного кола.",
+ a:"S = abc/(4R), де a, b, c — сторони трикутника, R — радіус описаного кола."},
+{l:3,t:"Площа трикутника (8кл. §25)",ref:"8кл.§25",
+ q:"Запиши формулу площі трикутника через радіус вписаного кола та напівпериметр.",
+ a:"S = r·p, де r — радіус вписаного кола, p — напівпериметр трикутника."},
+{l:3,t:"Площа трикутника (8кл. §25)",ref:"8кл.§25",
+ q:"Сформулюй теорему: трикутники з однаковою висотою відносяться, як їхні основи.",
+ a:"Якщо два трикутники мають рівні висоти, то відношення їхніх площ дорівнює відношенню їхніх основ: S₁/S₂ = a₁/a₂."},
+{l:3,t:"Площа трапеції і многокутники (8кл. §26–§27)",ref:"8кл.§26",
+ q:"Сформулюй теорему про площу трапеції.",
+ a:"Площа трапеції дорівнює добутку напівсуми основ на висоту: S = ½·(a+b)·h."},
+{l:3,t:"Площа трапеції і многокутники (8кл. §26–§27)",ref:"8кл.§27",
+ q:"Сформулюй теорему про суму внутрішніх кутів опуклого n-кутника.",
+ a:"Сума внутрішніх кутів опуклого n-кутника дорівнює (n−2)·180°."},
+{l:3,t:"Площа трапеції і многокутники (8кл. §26–§27)",ref:"8кл.§27",
+ q:"Сформулюй теорему про суму зовнішніх кутів опуклого многокутника.",
+ a:"Сума зовнішніх кутів будь-якого опуклого многокутника дорівнює 360°."},
+{l:3,t:"Тригонометрія (8–9кл.)",ref:"8кл.§19",
+ q:"Сформулюй основну тригонометричну тотожність.",
+ a:"Для будь-якого кута α: sin²α + cos²α = 1."},
+{l:3,t:"Тригонометрія (8–9кл.)",ref:"8кл.§20",
+ q:"Запиши зв'язок між тангенсом і синусом/косинусом.",
+ a:"tg α = sin α / cos α (для cos α ≠ 0)."},
+{l:3,t:"Тригонометрія (8–9кл.)",ref:"9кл.§2",
+ q:"Сформулюй знаки sin α і cos α для кутів 0°–180°.",
+ a:"0°<α<90° (I чверть): sinα>0, cosα>0. α=90°: sinα=1, cosα=0. 90°<α<180° (II чверть): sinα>0, cosα<0."},
+{l:3,t:"Теорема косинусів (9кл. §11)",ref:"9кл.§11",
+ q:"Запиши теорему косинусів для довільного трикутника.",
+ a:"c² = a² + b² − 2ab·cosC, де C — кут між сторонами a і b. Аналогічно для інших кутів."},
+{l:3,t:"Теорема косинусів (9кл. §11)",ref:"9кл.§11",
+ q:"Як за теоремою косинусів визначити вид трикутника?",
+ a:"Нехай c — найбільша сторона. Якщо a²+b²−c² > 0 — трикутник гострокутний. Якщо = 0 — прямокутний. Якщо < 0 — тупокутний."},
+{l:3,t:"Теорема синусів (9кл. §12)",ref:"9кл.§12",
+ q:"Запиши теорему синусів.",
+ a:"a/sinA = b/sinB = c/sinC = 2R, де a, b, c — сторони, A, B, C — протилежні кути, R — радіус описаного кола."},
+{l:3,t:"Теорема синусів (9кл. §12)",ref:"9кл.§12",
+ q:"Сформулюй наслідок із теореми синусів: зв'язок з радіусом описаного кола.",
+ a:"a/sinA = 2R, тобто R = a/(2sinA). Сторона трикутника дорівнює добутку діаметра описаного кола на синус протилежного кута."},
+{l:3,t:"Площа трикутника (9кл. §13)",ref:"9кл.§13",
+ q:"Сформулюй теорему 1: площа трикутника S = ½·ab·sinγ і наслідок для паралелограма.",
+ a:"Теорема 1: площа трикутника дорівнює половині добутку двох сторін на синус кута між ними: S = ½ab·sinγ. Наслідок: площа паралелограма S = ab·sinγ."},
+{l:3,t:"Метод координат — рівняння прямої (9кл. §4–§5)",ref:"9кл.§4",
+ q:"Запиши загальне рівняння прямої ax + by + c = 0 і поясни кутовий коефіцієнт.",
+ a:"Загальне рівняння прямої: ax + by + c = 0. Кутовий коефіцієнт k = −a/b (при b≠0). Геометрично: k = tg α, де α — кут нахилу до осі Ox."},
+{l:3,t:"Метод координат — рівняння прямої (9кл. §4–§5)",ref:"9кл.§5",
+ q:"За якої умови дві прямі y = k₁x + b₁ і y = k₂x + b₂ паралельні? Перпендикулярні?",
+ a:"Паралельні: k₁ = k₂ і b₁ ≠ b₂. Перпендикулярні: k₁·k₂ = −1."},
+{l:3,t:"Метод координат — рівняння кола (9кл. §3)",ref:"9кл.§3",
+ q:"Запиши рівняння кола з центром у початку координат і загальне рівняння кола.",
+ a:"Кол з центром O(0;0): x² + y² = r². Загальне: (x−a)² + (y−b)² = r², центр O(a;b), радіус r."},
+{l:3,t:"Вектори — застосування (9кл. §10)",ref:"9кл.§10",
+ q:"Запиши формулу скалярного добутку через кут між векторами.",
+ a:"ā·b̄ = |ā|·|b̄|·cosφ, де φ — кут між векторами (0° ≤ φ ≤ 180°)."},
+{l:3,t:"Вектори — застосування (9кл. §10)",ref:"9кл.§10",
+ q:"Як за скалярним добутком знайти кут між двома векторами?",
+ a:"cosφ = ā·b̄ / (|ā|·|b̄|) = (x₁x₂+y₁y₂) / (√(x₁²+y₁²)·√(x₂²+y₂²))."},
+{l:3,t:"Вектори — застосування (9кл. §10)",ref:"9кл.§10",
+ q:"Запиши формулу модуля вектора через його координати.",
+ a:"|ā| = √(x²+y²), де ā(x; y) — координати вектора."},
+{l:3,t:"Правильні многокутники (9кл. §15–§16)",ref:"9кл.§15",
+ q:"Запиши формулу сторони правильного n-кутника, вписаного в коло радіуса R.",
+ a:"aₙ = 2R·sin(180°/n). Наприклад, для правильного шестикутника: a₆ = 2R·sin30° = R."},
+{l:3,t:"Правильні многокутники (9кл. §15–§16)",ref:"9кл.§15",
+ q:"Запиши формулу радіуса вписаного кола правильного n-кутника.",
+ a:"r = R·cos(180°/n), де R — радіус описаного кола."},
+{l:3,t:"Правильні многокутники (9кл. §15–§16)",ref:"9кл.§15",
+ q:"Запиши формулу площі правильного n-кутника зі стороною a.",
+ a:"S = ¼·n·a²·ctg(180°/n). Або: S = ½·P·r, де P — периметр, r — радіус вписаного кола."},
+{l:3,t:"Довжина кола (9кл. §16)",ref:"9кл.§16",
+ q:"Сформулюй теорему: відношення довжини кола до його діаметра є сталим.",
+ a:"Відношення довжини кола до його діаметра є сталим числом для всіх кіл: C/d = π ≈ 3,14159... Звідси C = πd = 2πr."},
+{l:3,t:"Довжина кола (9кл. §16)",ref:"9кл.§16",
+ q:"Запиши формулу довжини дуги кола.",
+ a:"l = πRα/180°, де R — радіус, α — градусна міра дуги. У радіанах: l = Rφ."},
+{l:3,t:"Площа круга (9кл. §17)",ref:"9кл.§17",
+ q:"Сформулюй теорему про площу круга.",
+ a:"Площа круга дорівнює добутку π на квадрат радіуса: S = πr²."},
+{l:3,t:"Площа круга (9кл. §17)",ref:"9кл.§17",
+ q:"Запиши формулу площі кругового сектора.",
+ a:"S = πr²α/360°, де r — радіус, α — градусна міра дуги сектора. Або: S = ½·r·l, де l — довжина дуги."},
+{l:3,t:"Геометричні місця точок",ref:"7–9кл.",
+ q:"Що є ГМТ, рівновіддалених від двох заданих точок? Від обох сторін кута?",
+ a:"ГМТ, рівновіддалених від двох точок — серединний перпендикуляр до відрізка між ними. ГМТ, рівновіддалених від обох сторін кута — бісектриса цього кута."},
+{l:3,t:"Замічальні точки трикутника",ref:"7–8кл.",
+ q:"Сформулюй теорему про точку перетину медіан трикутника.",
+ a:"Медіани трикутника перетинаються в одній точці (центроїд), яка ділить кожну медіану у відношенні 2:1, рахуючи від вершини."},
+{l:3,t:"Замічальні точки трикутника",ref:"7–8кл.",
+ q:"Де знаходяться ортоцентр, центр вписаного та центр описаного кіл трикутника?",
+ a:"Ортоцентр — точка перетину висот. Центр вписаного кола — точка перетину бісектрис. Центр описаного кола — точка перетину серединних перпендикулярів до сторін."},
+{l:3,t:"Замічальні точки трикутника",ref:"7–8кл.",
+ q:"Сформулюй, що ортоцентр, центроїд і центр описаного кола лежать на одній прямій.",
+ a:"Ортоцентр H, центроїд G (точка перетину медіан) і центр описаного кола O лежать на одній прямій — прямій Ейлера. При цьому HG : GO = 2 : 1."},
+{l:3,t:"Формула Герона і радіуси (8–9кл.)",ref:"8кл.§25",
+ q:"Запиши формулу для радіуса вписаного кола через площу і напівпериметр.",
+ a:"r = S/p, де S — площа трикутника, p = (a+b+c)/2 — напівпериметр."},
+{l:3,t:"Формула Герона і радіуси (8–9кл.)",ref:"9кл.§14",
+ q:"Запиши формулу для радіуса описаного кола через сторони і площу.",
+ a:"R = abc/(4S), де a, b, c — сторони трикутника, S — його площа."},
+{l:3,t:"Метод координат — застосування (9кл.)",ref:"9кл.§1–§5",
+ q:"Як за координатами вершин трикутника знайти координати центроїда?",
+ a:"Координати точки перетину медіан (центроїда) трикутника ABC: G = ((x_A+x_B+x_C)/3; (y_A+y_B+y_C)/3)."},
+{l:3,t:"Метод координат — застосування (9кл.)",ref:"9кл.§3–§5",
+ q:"Як знайти точку перетину двох прямих, заданих рівняннями?",
+ a:"Скласти систему двох рівнянь прямих і розв'язати її (методом підстановки або додавання). Розв'язок (x; y) — координати точки перетину."},
+{l:3,t:"Метод координат — застосування (9кл.)",ref:"9кл.§3",
+ q:"Яку умову треба перевірити, щоб дізнатися, чи належить точка A(x₀; y₀) колу?",
+ a:"Підставити координати точки в рівняння кола (x−a)²+(y−b)²=r². Якщо отримана рівність вірна — точка належить колу; якщо ліва частина < r² — всередині; > r² — зовні."},
+{l:3,t:"Наслідки теорем синусів і косинусів (9кл.)",ref:"9кл.§11–§12",
+ q:"Як за теоремою синусів знайти невідому сторону трикутника, якщо відомі одна сторона і два кути?",
+ a:"Знайти третій кут: C = 180°−A−B. Потім з a/sinA = b/sinB = c/sinC виразити невідому сторону. Наприклад: b = a·sinB/sinA."},
+{l:3,t:"Наслідки теорем синусів і косинусів (9кл.)",ref:"9кл.§11",
+ q:"Як за теоремою косинусів знайти кут трикутника, якщо відомі всі три сторони?",
+ a:"cosC = (a²+b²−c²)/(2ab). Підставити відомі сторони і знайти cosC, потім C = arccos(...)."},
+{l:3,t:"Наслідки теорем синусів і косинусів (9кл.)",ref:"9кл.§11",
+ q:"Сформулюй: як знак виразу a²+b²−c² визначає вид трикутника.",
+ a:"Нехай c — найбільша сторона. Якщо a²+b²>c² — трикутник гострокутний. Якщо a²+b²=c² — прямокутний (кут C = 90°). Якщо a²+b²<c² — тупокутний (кут C > 90°)."},
+];
+
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let listLevel = 'all';
+let flashLevel = 'all';
+let flashPool = [];
+let flashIdx = 0;
+let flashFlipped = false;
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+function goScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  // update all nav bars
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  const screenNavMap = {
+    'screen-home': 0, 'screen-list': 1, 'screen-flash': 2, 'screen-exam': 3
+  };
+  const idx = screenNavMap[id];
+  document.querySelectorAll('.nav-item').forEach((b, i) => {
+    if (i % 4 === idx) b.classList.add('active');
+  });
+  if (id === 'screen-list') renderList();
+  if (id === 'screen-flash') initFlash();
+}
+
+// ═══════════════════════════════════════
+// LIST SCREEN
+// ═══════════════════════════════════════
+function filterList(level, btn) {
+  listLevel = level;
+  document.querySelectorAll('#screen-list .level-pill').forEach(p => {
+    p.className = 'level-pill';
+  });
+  const cls = { all:'active-all', 1:'active-1', 2:'active-2', 3:'active-3' };
+  btn.className = 'level-pill ' + cls[level];
+  renderList();
+}
+
+function renderList() {
+  const q = (document.getElementById('list-search').value || '').toLowerCase().trim();
+  const items = QUESTIONS.filter(it => {
+    if (listLevel !== 'all' && it.l !== +listLevel) return false;
+    if (q && !it.q.toLowerCase().includes(q) && !it.t.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById('list-count').textContent = items.length + ' питань';
+  if (!items.length) {
+    document.getElementById('list-scroll').innerHTML = '<div class="empty-state"><div class="emoji">🔍</div><p>Нічого не знайдено</p></div>';
+    return;
+  }
+  const lNames = { 1:'ПОЧАТКОВИЙ РІВЕНЬ', 2:'СЕРЕДНІЙ РІВЕНЬ', 3:'ДОСТАТНІЙ РІВЕНЬ' };
+  const lBadge = { 1:'П', 2:'С', 3:'Д' };
+  const lClass = { 1:'b1', 2:'b2', 3:'b3' };
+  let html = '', lastL = null, lastT = null, n = 0;
+  items.forEach(it => {
+    if (it.l !== lastL) { lastL = it.l; lastT = null; html += `<div class="section-label">${lNames[it.l]}</div>`; }
+    if (it.t !== lastT) { lastT = it.t; html += `<div class="topic-label">${it.t}</div>`; }
+    n++;
+    const idx = QUESTIONS.indexOf(it);
+    html += `<div class="q-card" onclick="openModal(${idx})">
+      <span class="q-num">${n}.</span>
+      <div style="flex:1">
+        <div class="q-text">${it.q}</div>
+        <div class="q-ref">${it.ref}</div>
+      </div>
+      <span class="badge ${lClass[it.l]}">${lBadge[it.l]}</span>
+    </div>`;
+  });
+  document.getElementById('list-scroll').innerHTML = html;
+}
+
+// ═══════════════════════════════════════
+// MODAL
+// ═══════════════════════════════════════
+function openModal(idx) {
+  const q = QUESTIONS[idx];
+  const lNames = { 1:'Початковий рівень', 2:'Середній рівень', 3:'Достатній рівень' };
+  document.getElementById('modal-title').textContent = lNames[q.l] + ' · ' + q.ref;
+  document.getElementById('modal-q').textContent = q.q;
+  document.getElementById('modal-a').textContent = q.a;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modal')) {
+    document.getElementById('modal').classList.remove('open');
+  }
+}
+
+// ═══════════════════════════════════════
+// FLASH CARDS
+// ═══════════════════════════════════════
+function setFlashLevel(level, btn) {
+  flashLevel = level;
+  document.querySelectorAll('.flash-lvl-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  initFlash();
+}
+
+function initFlash() {
+  if (flashLevel === 'all') {
+    flashPool = [...QUESTIONS];
+  } else {
+    flashPool = QUESTIONS.filter(q => q.l === +flashLevel);
+  }
+  // shuffle
+  for (let i = flashPool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [flashPool[i], flashPool[j]] = [flashPool[j], flashPool[i]];
+  }
+  flashIdx = 0;
+  flashFlipped = false;
+  renderFlashCard(false);
+}
+
+function renderFlashCard(animate) {
+  if (!flashPool.length) return;
+  const q = flashPool[flashIdx];
+  const lBadge = { 1:'П — Початковий', 2:'С — Середній', 3:'Д — Достатній' };
+  const lClass = { 1:'b1', 2:'b2', 3:'b3' };
+  document.getElementById('flash-counter').textContent = `${flashIdx + 1} / ${flashPool.length}`;
+  const badge = document.getElementById('flash-lvl-badge');
+  badge.textContent = lBadge[q.l];
+  badge.className = 'flash-level-badge ' + lClass[q.l];
+  document.getElementById('flash-q').textContent = q.q;
+  document.getElementById('flash-a').textContent = q.a;
+  const card = document.getElementById('flash-card');
+  card.classList.remove('flipped');
+  document.getElementById('flash-a-label').style.display = 'none';
+  document.getElementById('flash-a').style.display = 'none';
+  document.getElementById('flash-tap-hint').style.display = 'flex';
+  flashFlipped = false;
+  if (animate) {
+    card.style.animation = 'none';
+    card.offsetHeight;
+    card.style.animation = 'pop 0.3s ease both';
+  }
+}
+
+function flipCard() {
+  flashFlipped = !flashFlipped;
+  const card = document.getElementById('flash-card');
+  if (flashFlipped) {
+    card.classList.add('flipped');
+    document.getElementById('flash-a-label').style.display = 'block';
+    document.getElementById('flash-a').style.display = 'block';
+    document.getElementById('flash-tap-hint').style.display = 'none';
+  } else {
+    card.classList.remove('flipped');
+    document.getElementById('flash-a-label').style.display = 'none';
+    document.getElementById('flash-a').style.display = 'none';
+    document.getElementById('flash-tap-hint').style.display = 'flex';
+  }
+}
+
+function flashNext() {
+  if (flashIdx < flashPool.length - 1) flashIdx++;
+  else flashIdx = 0;
+  renderFlashCard(true);
+}
+function flashPrev() {
+  if (flashIdx > 0) flashIdx--;
+  else flashIdx = flashPool.length - 1;
+  renderFlashCard(true);
+}
+function flashLevelNext() {
+  const levels = ['all','1','2','3'];
+  const idx = levels.indexOf(flashLevel);
+  const next = levels[(idx + 1) % levels.length];
+  const btn = document.querySelectorAll('.flash-lvl-btn')[(idx + 1) % levels.length];
+  setFlashLevel(next, btn);
+  showSwipeIndicator('right');
+}
+function flashLevelPrev() {
+  const levels = ['all','1','2','3'];
+  const idx = levels.indexOf(flashLevel);
+  const prev = levels[(idx - 1 + levels.length) % levels.length];
+  const btn = document.querySelectorAll('.flash-lvl-btn')[(idx - 1 + levels.length) % levels.length];
+  setFlashLevel(prev, btn);
+  showSwipeIndicator('left');
+}
+
+function showSwipeIndicator(dir) {
+  const el = document.getElementById('si-' + dir);
+  el.style.opacity = '1';
+  setTimeout(() => el.style.opacity = '0', 400);
+}
+
+// ── Touch handling for flash cards ──
+let touchStartX = 0, touchStartY = 0, touchStartTime = 0;
+let isDragging = false;
+
+const flashStage = document.getElementById('flash-stage');
+const flashCard = document.getElementById('flash-card');
+
+flashStage.addEventListener('touchstart', e => {
+  const t = e.touches[0];
+  touchStartX = t.clientX;
+  touchStartY = t.clientY;
+  touchStartTime = Date.now();
+  isDragging = false;
+}, { passive: true });
+
+flashStage.addEventListener('touchmove', e => {
+  const t = e.touches[0];
+  const dx = t.clientX - touchStartX;
+  const dy = t.clientY - touchStartY;
+  isDragging = true;
+  const dist = Math.sqrt(dx*dx + dy*dy);
+  if (dist > 8) e.preventDefault();
+  flashCard.style.transform = `translate(${dx * 0.3}px, ${dy * 0.3}px) rotate(${dx * 0.03}deg)`;
+}, { passive: false });
+
+flashStage.addEventListener('touchend', e => {
+  const t = e.changedTouches[0];
+  const dx = t.clientX - touchStartX;
+  const dy = t.clientY - touchStartY;
+  const dt = Date.now() - touchStartTime;
+  flashCard.style.transform = '';
+  flashCard.style.transition = 'transform 0.25s ease';
+  setTimeout(() => flashCard.style.transition = '', 250);
+
+  const absDx = Math.abs(dx), absDy = Math.abs(dy);
+  // tap: short press, little movement
+  if (!isDragging || (absDx < 10 && absDy < 10)) {
+    flipCard(); return;
+  }
+  const isFastSwipe = dt < 400;
+  const isHorizSwipe = absDx > absDy;
+
+  if (isHorizSwipe && absDx > 50) {
+    if (dx > 0) flashLevelPrev();
+    else flashLevelNext();
+  } else if (!isHorizSwipe && absDy > 40) {
+    if (dy < 0) { flashNext(); showSwipeIndicator('up'); }
+    else { flashPrev(); showSwipeIndicator('down'); }
+  }
+}, { passive: true });
+
+// keyboard shortcuts for flash cards
+document.addEventListener('keydown', e => {
+  const active = document.querySelector('.screen.active');
+  if (!active || active.id !== 'screen-flash') return;
+  if (e.key === 'ArrowUp' || e.key === 'ArrowRight') flashNext();
+  else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') flashPrev();
+  else if (e.key === ' ') flipCard();
+});
+
+// ═══════════════════════════════════════
+// EXAM SCREEN
+// ═══════════════════════════════════════
+function startExam() {
+  goScreen('screen-exam');
+  const pick = (level) => {
+    const pool = QUESTIONS.filter(q => q.l === level);
+    return pool[Math.floor(Math.random() * pool.length)];
+  };
+  const q1 = pick(1), q2 = pick(2), q3 = pick(3);
+  const lNames = { 1:'Початковий', 2:'Середній', 3:'Достатній' };
+  const lClass = { 1:'b1', 2:'b2', 3:'b3' };
+  const lColor = { 1:'var(--teal)', 2:'var(--blue)', 3:'var(--amber)' };
+  const html = `
+    <div class="exam-header anim-up">
+      <h2>Твій варіант заліку</h2>
+      <p>3 питання — по одному з кожного рівня. Подумай, потім відкрий відповідь.</p>
+    </div>
+    ${[q1,q2,q3].map((q, i) => {
+      const idx = QUESTIONS.indexOf(q);
+      return `
+        <div class="exam-card anim-up" id="exam-c${i}" style="animation-delay:${i*0.1}s">
+          <div class="exam-level-badge ${lClass[q.l]}" style="color:${lColor[q.l]}">${lNames[q.l]} рівень · ${q.ref}</div>
+          <div class="exam-number">Питання ${i+1}</div>
+          <div class="exam-q">${q.q}</div>
+          <button class="exam-reveal-btn" onclick="revealExam(${i}, ${idx})">👁 Показати відповідь</button>
+          <div class="exam-answer" id="exam-a${i}">
+            <div class="exam-answer-inner">${q.a}</div>
+          </div>
+        </div>`;
+    }).join('')}
+    <div class="exam-actions anim-up" style="animation-delay:0.35s">
+      <button class="btn-primary" onclick="startExam()">🔄 Новий варіант</button>
+      <button class="btn-ghost" onclick="goScreen('screen-home')">🏠</button>
+    </div>
+  `;
+  document.getElementById('exam-container').innerHTML = html;
+}
+
+function revealExam(cardIdx, qIdx) {
+  const ans = document.getElementById(`exam-a${cardIdx}`);
+  const card = document.getElementById(`exam-c${cardIdx}`);
+  const btn = card.querySelector('.exam-reveal-btn');
+  ans.classList.add('open');
+  card.classList.add('revealed');
+  btn.style.display = 'none';
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+initFlash();
+renderList();
+</script>
+</body>
+</html>
